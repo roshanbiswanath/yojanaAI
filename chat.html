@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YojanaAI - Scholarship Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .new-chat-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .new-chat-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            line-height: 1.5;
+            font-size: 14px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: #f0f2f5;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot strong {
+            color: #667eea;
+        }
+
+        .message.bot a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .message.bot a:hover {
+            text-decoration: underline;
+        }
+
+        /* Quick reply buttons */
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .quick-reply-btn {
+            background: white;
+            border: 1px solid #667eea;
+            color: #667eea;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .quick-reply-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Scheme cards in chat */
+        .scheme-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .scheme-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .scheme-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .scheme-card-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .scheme-card-info {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Typing indicator */
+        .typing {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            align-self: flex-start;
+            background: #f0f2f5;
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-6px); }
+        }
+
+        /* Input area */
+        .input-area {
+            border-top: 1px solid #eee;
+            padding: 12px 16px;
+            display: flex;
+            gap: 10px;
+            background: #fafafa;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-area input:focus {
+            border-color: #667eea;
+        }
+
+        .input-area button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        .input-area button:hover {
+            opacity: 0.9;
+        }
+
+        .input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress indicator */
+        .progress-bar {
+            height: 3px;
+            background: #f0f0f0;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* Info box in messages */
+        .info-box {
+            background: #e8f4fd;
+            border-left: 3px solid #2196f3;
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 3px solid #4caf50;
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        /* Document checklist */
+        .checklist {
+            margin-top: 8px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .checklist-item::before {
+            content: "☐";
+            color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                height: 100vh;
+                border-radius: 0;
+            }
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🎓 YojanaAI</h1>
+                <p>Chhattisgarh Scholarship Assistant</p>
+            </div>
+            <button class="new-chat-btn" onclick="resetChat()">New Chat</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress" style="width: 0%"></div>
+        </div>
+
+        <div class="chat-container" id="chatContainer"></div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()" id="sendBtn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Conversation state
+        const state = {
+            step: 'welcome',  // welcome, class, category, income, confirm, eligible, scheme_selected, guide, complete
+            profile: {
+                class_level: null,
+                category: null,
+                family_income: null,
+                gender: null
+            },
+            eligibleSchemes: [],
+            selectedScheme: null,
+            sessionId: 'session_' + Date.now()
+        };
+
+        const STEPS = ['welcome', 'class', 'category', 'gender', 'income', 'confirm', 'eligible', 'scheme_selected', 'guide', 'complete'];
+
+        function updateProgress() {
+            const idx = STEPS.indexOf(state.step);
+            const pct = Math.min(100, (idx / (STEPS.length - 1)) * 100);
+            document.getElementById('progress').style.width = pct + '%';
+        }
+
+        function addMessage(content, sender, options = {}) {
+            const container = document.getElementById('chatContainer');
+            const msg = document.createElement('div');
+            msg.className = `message ${sender}`;
+            
+            if (sender === 'bot') {
+                // Parse basic markdown
+                content = content
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n/g, '<br>');
+            }
+            
+            msg.innerHTML = content;
+            
+            // Add quick replies if provided
+            if (options.quickReplies) {
+                const qr = document.createElement('div');
+                qr.className = 'quick-replies';
+                options.quickReplies.forEach(reply => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quick-reply-btn';
+                    btn.textContent = reply.text;
+                    btn.onclick = () => handleQuickReply(reply.value, reply.text);
+                    qr.appendChild(btn);
+                });
+                msg.appendChild(qr);
+            }
+
+            // Add scheme cards if provided
+            if (options.schemeCards) {
+                const cards = document.createElement('div');
+                cards.className = 'scheme-cards';
+                options.schemeCards.forEach((scheme, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'scheme-card';
+                    card.innerHTML = `
+                        <div class="scheme-card-title">${scheme.name}</div>
+                        <div class="scheme-card-info">${scheme.info || ''}</div>
+                    `;
+                    card.onclick = () => selectScheme(scheme.name);
+                    cards.appendChild(card);
+                });
+                msg.appendChild(cards);
+            }
+
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTyping() {
+            const container = document.getElementById('chatContainer');
+            const typing = document.createElement('div');
+            typing.className = 'typing';
+            typing.id = 'typingIndicator';
+            typing.innerHTML = '<span></span><span></span><span></span>';
+            container.appendChild(typing);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function handleQuickReply(value, displayText) {
+            // Show user's selection
+            addMessage(displayText, 'user');
+            
+            // Remove quick reply buttons from previous message
+            document.querySelectorAll('.quick-replies').forEach(qr => qr.remove());
+            
+            // Process the reply
+            processUserInput(value);
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            input.value = '';
+            processUserInput(text);
+        }
+
+        async function processUserInput(input) {
+            const lowerInput = input.toLowerCase();
+
+            switch (state.step) {
+                case 'welcome':
+                    // Any input starts the flow
+                    askClass();
+                    break;
+
+                case 'class':
+                    if (lowerInput.includes('9') || lowerInput.includes('10')) {
+                        state.profile.class_level = 'Class 9-10';
+                    } else if (lowerInput.includes('11') || lowerInput.includes('12')) {
+                        state.profile.class_level = 'Class 11-12';
+                    } else if (lowerInput.includes('under') || lowerInput.includes('college') || lowerInput.includes('graduate') || lowerInput.includes('ug')) {
+                        state.profile.class_level = 'Undergraduate';
+                    } else if (lowerInput.includes('post') || lowerInput.includes('master') || lowerInput.includes('pg')) {
+                        state.profile.class_level = 'Postgraduate';
+                    } else {
+                        addMessage("I didn't quite get that. Please select your class/level:", 'bot', {
+                            quickReplies: [
+                                { text: 'Class 9-10', value: 'class 9-10' },
+                                { text: 'Class 11-12', value: 'class 11-12' },
+                                { text: 'Undergraduate', value: 'undergraduate' },
+                                { text: 'Postgraduate', value: 'postgraduate' }
+                            ]
+                        });
+                        return;
+                    }
+                    askCategory();
+                    break;
+
+                case 'category':
+                    if (lowerInput.includes('general') || lowerInput.includes('gen')) {
+                        state.profile.category = 'General';
+                    } else if (lowerInput.includes('obc')) {
+                        state.profile.category = 'OBC';
+                    } else if (lowerInput.includes('sc') && !lowerInput.includes('st')) {
+                        state.profile.category = 'SC';
+                    } else if (lowerInput.includes('st')) {
+                        state.profile.category = 'ST';
+                    } else {
+                        addMessage("Please select your category:", 'bot', {
+                            quickReplies: [
+                                { text: 'General', value: 'general' },
+                                { text: 'OBC', value: 'obc' },
+                                { text: 'SC', value: 'sc' },
+                                { text: 'ST', value: 'st' }
+                            ]
+                        });
+                        return;
+                    }
+                    askGender();
+                    break;
+                case 'gender':
+                    if (lowerInput.includes('male')) {
+                        state.profile.gender = 'Male';
+                    } else if (lowerInput.includes('female') || lowerInput.includes('girl') || lowerInput.includes('woman')) {
+                        state.profile.gender = 'Female';
+                    } else if (lowerInput.includes('other') || lowerInput.includes('prefer not')) {
+                        state.profile.gender = 'Other';
+                    } else {
+                        addMessage("Please select your gender (optional):", 'bot', {
+                            quickReplies: [
+                                { text: 'Male', value: 'male' },
+                                { text: 'Female', value: 'female' },
+                                { text: 'Other/Prefer not to say', value: 'other' },
+                                { text: 'Skip', value: 'skip' }
+                            ]
+                        });
+                        return;
+                    }
+                    askIncome();
+                    break;
+
+                case 'income':
+                    if (lowerInput.includes('skip') || lowerInput.includes('don\'t know') || lowerInput.includes('not sure')) {
+                        state.profile.family_income = null;
+                    } else {
+                        // Extract number from input
+                        const numMatch = input.replace(/,/g, '').match(/\d+/);
+                        if (numMatch) {
+                            let income = parseInt(numMatch[0]);
+                            // Handle lakh notation
+                            if (lowerInput.includes('lakh') || lowerInput.includes('lac')) {
+                                income = income * 100000;
+                            }
+                            state.profile.family_income = income;
+                        } else {
+                            state.profile.family_income = null;
+                        }
+                    }
+                    showConfirmation();
+                    break;
+
+                case 'confirm':
+                    if (lowerInput.includes('yes') || lowerInput.includes('correct') || lowerInput.includes('right') || lowerInput.includes('proceed')) {
+                        findEligibleSchemes();
+                    } else if (lowerInput.includes('no') || lowerInput.includes('change') || lowerInput.includes('edit')) {
+                        state.step = 'welcome';
+                        state.profile = { class_level: null, category: null, family_income: null, gender: null };
+                        askClass();
+                    } else {
+                        addMessage("Should I proceed with finding scholarships?", 'bot', {
+                            quickReplies: [
+                                { text: '✓ Yes, find scholarships', value: 'yes' },
+                                { text: '✎ No, change details', value: 'no change' }
+                            ]
+                        });
+                    }
+                    break;
+
+                case 'eligible':
+                    // User might type a scheme name or number
+                    const schemeMatch = state.eligibleSchemes.find(s => 
+                        lowerInput.includes(s.name.toLowerCase()) || 
+                        input === String(state.eligibleSchemes.indexOf(s) + 1)
+                    );
+                    if (schemeMatch) {
+                        selectScheme(schemeMatch.name);
+                    } else {
+                        addMessage("Please select a scholarship from the list above, or type its name.", 'bot');
+                    }
+                    break;
+
+                case 'guide':
+                case 'complete':
+                    // Free-form questions - use the LLM
+                    await askFollowUp(input);
+                    break;
+            }
+
+            updateProgress();
+        }
+
+        function askClass() {
+            state.step = 'class';
+            setTimeout(() => {
+                addMessage("Let's find the best scholarships for you! 🎯\n\n**What is your current class or education level?**", 'bot', {
+                    quickReplies: [
+                        { text: 'Class 9-10', value: 'class 9-10' },
+                        { text: 'Class 11-12', value: 'class 11-12' },
+                        { text: 'Undergraduate (College)', value: 'undergraduate' },
+                        { text: 'Postgraduate (Masters)', value: 'postgraduate' }
+                    ]
+                });
+            }, 300);
+            updateProgress();
+        }
+
+        function askCategory() {
+            state.step = 'category';
+            setTimeout(() => {
+                addMessage(`Great! You're in **${state.profile.class_level}**.\n\n**What is your category?**`, 'bot', {
+                    quickReplies: [
+                        { text: 'General', value: 'general' },
+                        { text: 'OBC', value: 'obc' },
+                        { text: 'SC', value: 'sc' },
+                        { text: 'ST', value: 'st' }
+                    ]
+                });
+            }, 300);
+            updateProgress();
+        }
+
+        function askGender() {
+            state.step = 'gender';
+            setTimeout(() => {
+                addMessage(`Thanks! One more detail (optional).\n\n**What is your gender?**`, 'bot', {
+                    quickReplies: [
+                        { text: 'Male', value: 'male' },
+                        { text: 'Female', value: 'female' },
+                        { text: 'Other/Prefer not to say', value: 'other' },
+                        { text: 'Skip', value: 'skip' }
+                    ]
+                });
+            }, 300);
+            updateProgress();
+        }
+
+        function askIncome() {
+            state.step = 'income';
+            setTimeout(() => {
+                addMessage(`Got it! You're **${state.profile.category}** category.\n\n**What is your family's annual income?**\n\nYou can type the amount (e.g., "3 lakh" or "300000") or skip if you're not sure.`, 'bot', {
+                    quickReplies: [
+                        { text: 'Below ₹1 Lakh', value: '100000' },
+                        { text: '₹1-3 Lakh', value: '200000' },
+                        { text: '₹3-6 Lakh', value: '450000' },
+                        { text: 'Above ₹6 Lakh', value: '800000' },
+                        { text: 'Skip', value: 'skip' }
+                    ]
+                });
+            }, 300);
+            updateProgress();
+        }
+
+        function showConfirmation() {
+            state.step = 'confirm';
+            const incomeText = state.profile.family_income 
+                ? `₹${state.profile.family_income.toLocaleString()}` 
+                : 'Not specified';
+            const genderText = state.profile.gender ? state.profile.gender : 'Not specified';
+            
+            setTimeout(() => {
+                addMessage(`**Please confirm your details:**\n\n📚 **Level:** ${state.profile.class_level}\n🏷️ **Category:** ${state.profile.category}\n👤 **Gender:** ${genderText}\n💰 **Family Income:** ${incomeText}\n\nIs this correct?`, 'bot', {
+                    quickReplies: [
+                        { text: '✓ Yes, find scholarships', value: 'yes' },
+                        { text: '✎ No, change details', value: 'no change' }
+                    ]
+                });
+            }, 300);
+            updateProgress();
+        }
+
+        async function findEligibleSchemes() {
+            state.step = 'eligible';
+            showTyping();
+
+            try {
+                const response = await fetch('/wizard/check-eligibility', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        class_level: state.profile.class_level,
+                        category: state.profile.category,
+                        family_income: state.profile.family_income,
+                        gender: state.profile.gender
+                    })
+                });
+
+                hideTyping();
+                const data = await response.json();
+                
+                // Parse schemes from response
+                const schemesText = data.eligible_schemes || '';
+                const schemes = parseSchemes(schemesText);
+                state.eligibleSchemes = schemes;
+
+                if (schemes.length > 0) {
+                    addMessage(`🎉 **Great news!** Based on your profile, you may be eligible for these scholarships:\n\n${schemesText}\n\n**Click on a scheme below to see how to apply:**`, 'bot', {
+                        schemeCards: schemes
+                    });
+                } else {
+                    addMessage(`I found some scholarship information for you:\n\n${schemesText}\n\nWould you like me to help you understand any specific scheme?`, 'bot');
+                }
+            } catch (error) {
+                hideTyping();
+                addMessage("⚠️ Sorry, I couldn't fetch the eligibility data. Please try again.", 'bot', {
+                    quickReplies: [{ text: 'Try Again', value: 'yes' }]
+                });
+            }
+            updateProgress();
+        }
+
+        function parseSchemes(text) {
+            // Extract scheme names from bullet points
+            const schemes = [];
+            const lines = text.split('\n');
+            
+            for (const line of lines) {
+                // Match lines starting with - or * or numbered
+                const match = line.match(/^[-*•]\s*\*?\*?([^:*]+)/);
+                if (match) {
+                    const name = match[1].trim().replace(/\*\*/g, '');
+                    if (name && name.length > 3 && !name.toLowerCase().includes('eligible')) {
+                        schemes.push({
+                            name: name,
+                            info: line.substring(line.indexOf(name) + name.length).replace(/[*:]/g, '').trim()
+                        });
+                    }
+                }
+            }
+            return schemes.slice(0, 6); // Max 6 schemes
+        }
+
+        async function selectScheme(schemeName) {
+            state.selectedScheme = schemeName;
+            state.step = 'guide';
+            
+            addMessage(schemeName, 'user');
+            
+            // Remove scheme cards from previous message
+            document.querySelectorAll('.scheme-cards').forEach(c => c.remove());
+            
+            showTyping();
+
+            try {
+                const response = await fetch('/wizard/application-guide', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        scheme_name: schemeName,
+                        student_profile: state.profile
+                    })
+                });
+
+                hideTyping();
+                const data = await response.json();
+                const guide = data.application_guide || 'Guide not available';
+
+                addMessage(`📋 **Application Guide for ${schemeName}:**\n\n${guide}`, 'bot');
+                
+                setTimeout(() => {
+                    state.step = 'complete';
+                    addMessage("**What would you like to do next?**", 'bot', {
+                        quickReplies: [
+                            { text: '📄 See another scheme', value: 'see another scheme' },
+                            { text: '❓ Ask a question', value: 'ask question' },
+                            { text: '🔄 Start over', value: 'start over' }
+                        ]
+                    });
+                }, 500);
+
+            } catch (error) {
+                hideTyping();
+                addMessage("⚠️ Sorry, I couldn't load the application guide. Please try again.", 'bot');
+            }
+            updateProgress();
+        }
+
+        async function askFollowUp(question) {
+            // Handle navigation commands
+            if (question.toLowerCase().includes('another scheme') || question.toLowerCase().includes('back')) {
+                state.step = 'eligible';
+                addMessage("Here are the scholarships you're eligible for. Click one to see its application guide:", 'bot', {
+                    schemeCards: state.eligibleSchemes
+                });
+                return;
+            }
+            
+            if (question.toLowerCase().includes('start over') || question.toLowerCase().includes('reset')) {
+                resetChat();
+                return;
+            }
+
+            // Use LLM for other questions
+            showTyping();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: state.sessionId,
+                        message: question,
+                        student_profile: state.profile
+                    })
+                });
+
+                hideTyping();
+                const data = await response.json();
+                addMessage(data.answer || "I couldn't find an answer. Please try rephrasing.", 'bot');
+            } catch (error) {
+                hideTyping();
+                addMessage("⚠️ Sorry, something went wrong. Please try again.", 'bot');
+            }
+        }
+
+        function resetChat() {
+            state.step = 'welcome';
+            state.profile = { class_level: null, category: null, family_income: null, gender: null };
+            state.eligibleSchemes = [];
+            state.selectedScheme = null;
+            state.sessionId = 'session_' + Date.now();
+
+            document.getElementById('chatContainer').innerHTML = '';
+            document.getElementById('progress').style.width = '0%';
+
+            // Welcome message
+            setTimeout(() => {
+                addMessage("👋 **Hello! I'm YojanaAI**, your Chhattisgarh scholarship assistant.\n\nI'll help you:\n• Find scholarships you're eligible for\n• Guide you through the application process\n• Answer your questions about documents & deadlines\n\n**Ready to find scholarships for you?**", 'bot', {
+                    quickReplies: [
+                        { text: "Yes, let's start! 🚀", value: 'start' }
+                    ]
+                });
+            }, 300);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', resetChat);
+    </script>
+</body>
+</html>

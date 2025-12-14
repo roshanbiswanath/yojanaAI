@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.swp
+.DS_Store
+
+# Virtual environments
+env/
+venv/
+.venv/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.*
+
+# Cache & temp
+*.cache/
+.cache/
+.tmp/
+
+# Build artifacts
+dist/
+build/
+
+# ChromaDB persistent store
+chroma_store/
+
+# Node (if any frontend tooling is added later)
+node_modules/
+
+# Coverage/Testing
+.coverage
+htmlcov/
+pytest_cache/
+
+# OS
+Thumbs.db
